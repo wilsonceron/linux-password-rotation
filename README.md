@@ -1,0 +1,55 @@
+# Linux Password Rotation
+
+A small utility that periodically rotates local account passwords on
+Linux servers over SSH: it reads a CSV with the current passwords,
+generates new ones, applies them with `chpasswd`, and writes a new CSV.
+
+Staff normally log in with SSH keys. These passwords are the fallback
+kept for emergencies, and rotating them on a schedule keeps that
+fallback from going stale.
+
+Originally written in 2019 for internal infrastructure; this public
+version is cleaned, genericized and hardened.
+
+## How it works
+
+```text
+hosts.csv (current passwords)
+    |
+    v
+for each server: SSH as root -> chpasswd (root + second account)
+    |
+    v
+hosts_NEW.csv (new passwords, owner-only permissions)
+```
+
+A server that fails keeps its previous passwords in the output file,
+so the recorded state is never lost.
+
+## Usage
+
+```bash
+pip install paramiko
+python3 src/rotate_passwords.py -i hosts.csv --dry-run   # validate first
+python3 src/rotate_passwords.py -i hosts.csv             # rotate
+```
+
+Input columns: `name,host,port,root_user,root_password,second_user,second_password`.
+See `examples/hosts.example.csv` (synthetic values only).
+
+## Security notes
+
+- New passwords are generated with the `secrets` module, 20 characters
+  by default, one of each character class guaranteed.
+- Passwords go to `chpasswd` over stdin, never in the command line,
+  and are never printed.
+- SSH host keys are verified against `known_hosts` and unknown hosts
+  are rejected.
+- The output CSV is written with owner-only (`0600`) permissions.
+  Store it in a password manager or encrypted vault, never in git.
+
+Documentation site: https://wilsonceron.github.io/linux-password-rotation/
+
+## License
+
+MIT
