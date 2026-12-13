@@ -1,0 +1,4 @@
+name,host,port,root_user,root_password,second_user,second_password
+server-alpha,192.0.2.10,22,root,example-only-change-me,opsadmin,example-only-change-me
+server-beta,192.0.2.11,22,root,example-only-change-me,sysbackup,example-only-change-me
+server-gamma,198.51.100.20,2222,root,example-only-change-me,deploy,example-only-change-me
