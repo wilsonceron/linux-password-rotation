@@ -26,7 +26,7 @@ Rotate both accounts on one server; keep old passwords on failure.
 
 ## `_chpasswd(ssh, user: str, password: str)`
 
-Send user:password to chpasswd over stdin, never in the command line.
+Send user:password to sudo chpasswd over stdin, never in the command line.
 
 
 ## `paramiko_connect(server: Server, known_hosts: Path | None=None)`
