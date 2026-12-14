@@ -4,9 +4,11 @@ A small utility that periodically rotates local account passwords on
 Linux servers over SSH: it reads a CSV with the current passwords,
 generates new ones, applies them with `chpasswd`, and writes a new CSV.
 
-Staff normally log in with SSH keys. These passwords are the fallback
-kept for emergencies, and rotating them on a schedule keeps that
-fallback from going stale.
+Staff normally log in with SSH keys, and root login over SSH is
+disabled. The tool connects as the admin account and runs
+`chpasswd` through sudo. The root password is rotated so it cannot be
+used by someone sitting at the physical console either; the admin
+password is the emergency fallback, kept from going stale by rotation.
 
 Originally written in 2019 for internal infrastructure; this public
 version is cleaned, genericized and hardened.
@@ -17,7 +19,7 @@ version is cleaned, genericized and hardened.
 hosts.csv (current passwords)
     |
     v
-for each server: SSH as root -> chpasswd (root + second account)
+for each server: SSH as admin account -> sudo chpasswd (root + admin)
     |
     v
 hosts_NEW.csv (new passwords, owner-only permissions)
@@ -34,8 +36,10 @@ python3 src/rotate_passwords.py -i hosts.csv --dry-run   # validate first
 python3 src/rotate_passwords.py -i hosts.csv             # rotate
 ```
 
-Input columns: `name,host,port,root_user,root_password,second_user,second_password`.
-See `examples/hosts.example.csv` (synthetic values only).
+Input columns: `name,host,port,admin_user,admin_password,root_user,root_password`.
+See `examples/hosts.example.csv` — a fictional example with invented
+server names, documentation IP addresses and placeholder passwords.
+No real host or credential is included anywhere in this repository.
 
 ## Security notes
 

@@ -1,4 +1,5 @@
-name,host,port,root_user,root_password,second_user,second_password
-server-alpha,192.0.2.10,22,root,example-only-change-me,opsadmin,example-only-change-me
-server-beta,192.0.2.11,22,root,example-only-change-me,sysbackup,example-only-change-me
-server-gamma,198.51.100.20,2222,root,example-only-change-me,deploy,example-only-change-me
+name,host,port,admin_user,admin_password,root_user,root_password
+web-frontend-01,192.0.2.14,22,opsadmin,example-only-change-me,root,example-only-change-me
+db-primary,192.0.2.87,22,sysbackup,example-only-change-me,root,example-only-change-me
+mail-relay,198.51.100.132,2222,deploy,example-only-change-me,root,example-only-change-me
+backup-storage,203.0.113.45,22,netops,example-only-change-me,root,example-only-change-me

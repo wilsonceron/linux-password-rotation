@@ -23,8 +23,8 @@ def test_short_password_rejected():
 
 def test_read_example():
     servers = read_servers(Path(__file__).resolve().parents[1] / "examples" / "hosts.example.csv")
-    assert len(servers) == 3
-    assert servers[0].second_user == "opsadmin"
+    assert len(servers) == 4
+    assert servers[0].admin_user == "opsadmin"
 
 
 class FakeStdin:
@@ -44,9 +44,9 @@ class FakeSSH:
 
 
 def test_rotate_sends_via_stdin_not_command():
-    server = Server("s", "192.0.2.10", 22, "root", "old", "opsadmin", "old2")
+    server = Server("s", "192.0.2.10", 22, "opsadmin", "old2", "root", "old")
     fake = FakeSSH()
     rotate_one(server, lambda s: fake)
     assert server.root_password != "old"
-    assert all(command == "chpasswd" for command, _ in fake.sent)
+    assert all(command == "sudo -n chpasswd" for command, _ in fake.sent)
     assert "root:" in fake.sent[0][1].data
