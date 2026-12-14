@@ -49,8 +49,13 @@ No real host or credential is included anywhere in this repository.
   and are never printed.
 - SSH host keys are verified against `known_hosts` and unknown hosts
   are rejected.
-- The output CSV is written with owner-only (`0600`) permissions.
-  Store it in a password manager or encrypted vault, never in git.
+- The output is persisted after every server, atomically, and created
+  with owner-only (`0600`) permissions before any password is written,
+  so an interruption never loses already-rotated passwords.
+- Plain CSV is still plaintext. For encrypted files, name them
+  `hosts.csv.enc` and set `ROTATION_KEY` to a Fernet key
+  (`python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`),
+  kept in a password manager. Never commit either form to git.
 
 Documentation site: https://wilsonceron.github.io/linux-password-rotation/
 
