@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rotate local account passwords on Linux servers over SSH.
 
-Input CSV columns: name,host,port,root_user,root_password,second_user,second_password
+Input CSV columns: name,host,port,admin_user,admin_password,root_user,root_password
 Output CSV has the same columns with the new passwords. A server that
 fails keeps its previous passwords in the output, so state is never lost.
 Staff normally log in with SSH keys; these passwords are the fallback.
@@ -17,8 +17,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 PUNCTUATION = "!#$%&*"
-FIELDS = ["name", "host", "port", "root_user", "root_password",
-          "second_user", "second_password"]
+FIELDS = ["name", "host", "port", "admin_user", "admin_password",
+          "root_user", "root_password"]
 
 
 def generate_password(length: int = 20) -> str:
@@ -40,10 +40,10 @@ class Server:
     name: str
     host: str
     port: int
+    admin_user: str
+    admin_password: str
     root_user: str
     root_password: str
-    second_user: str
-    second_password: str
 
 
 def read_servers(path: Path) -> list[Server]:
@@ -55,10 +55,10 @@ def read_servers(path: Path) -> list[Server]:
                 continue
             servers.append(Server(
                 name=row["name"].strip(), host=row["host"].strip(),
-                port=int(row["port"]), root_user=row["root_user"].strip(),
-                root_password=row["root_password"],
-                second_user=row["second_user"].strip(),
-                second_password=row["second_password"]))
+                port=int(row["port"]), admin_user=row["admin_user"].strip(),
+                admin_password=row["admin_password"],
+                root_user=row["root_user"].strip(),
+                root_password=row["root_password"]))
     return servers
 
 
@@ -68,8 +68,8 @@ def write_servers(path: Path, servers: list[Server]) -> None:
         writer = csv.writer(handle)
         writer.writerow(FIELDS)
         for s in servers:
-            writer.writerow([s.name, s.host, s.port, s.root_user,
-                             s.root_password, s.second_user, s.second_password])
+            writer.writerow([s.name, s.host, s.port, s.admin_user,
+                             s.admin_password, s.root_user, s.root_password])
     path.chmod(0o600)
 
 
@@ -84,9 +84,9 @@ def rotate_one(server: Server, connect, length: int = 20,
         new_root = generate_password(length)
         _chpasswd(ssh, server.root_user, new_root)
         server.root_password = new_root
-        new_second = generate_password(length)
-        _chpasswd(ssh, server.second_user, new_second)
-        server.second_password = new_second
+        new_admin = generate_password(length)
+        _chpasswd(ssh, server.admin_user, new_admin)
+        server.admin_password = new_admin
         print(f"rotated {server.name} ({server.host})")
     finally:
         ssh.close()
@@ -94,8 +94,8 @@ def rotate_one(server: Server, connect, length: int = 20,
 
 
 def _chpasswd(ssh, user: str, password: str) -> None:
-    """Send user:password to chpasswd over stdin, never in the command line."""
-    stdin, _stdout, stderr = ssh.exec_command("chpasswd")
+    """Send user:password to sudo chpasswd over stdin, never in the command line."""
+    stdin, _stdout, stderr = ssh.exec_command("sudo -n chpasswd")
     stdin.write(f"{user}:{password}\n")
     stdin.channel.shutdown_write()
     errors = stderr.read().decode().strip()
@@ -114,8 +114,8 @@ def paramiko_connect(server: Server, known_hosts: Path | None = None):
     else:
         ssh.load_system_host_keys()
         ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
-    ssh.connect(server.host, port=server.port, username=server.root_user,
-                password=server.root_password, timeout=15,
+    ssh.connect(server.host, port=server.port, username=server.admin_user,
+                password=server.admin_password, timeout=15,
                 allow_agent=False, look_for_keys=False)
     return ssh
 
